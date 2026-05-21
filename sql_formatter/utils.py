@@ -697,7 +697,7 @@ def assign_comment(fs, cds):
         # add comment to it and replace [C] by empty string and [CS] by newline + proper indentation
         whitespace = "" if match_beginn_cs.match(d["comment"]) else " "
         fsplit_s_out[line_number] += whitespace + re.sub(
-            "\[CS\]",
+            r"\[CS\]",
             "\n" + " " * indentation,
             replace_c.sub("", d["comment"])
         )

@@ -185,7 +185,7 @@ def format_case_when(s):
 def reformat_too_long_line(li, max_len=82):
     "Reformat too long line `li` if it is longer than `max_len` characters after stripping"
     if len(li.strip()) > max_len:
-        function_re = re.compile("[\w\d]+\(")
+        function_re = re.compile(r"[\w\d]+\(")
         if function_re.search(li):
             out_list = []
             in_function = False  # indicator for reformatting line with function
@@ -440,7 +440,7 @@ def add_semicolon(s):
     if len(split_c) == 1:
         split_s[-1] = last_line + ";"
     else:
-        split_c[0]["string"] = re.sub("(.*[\w\d]+)(\s*)$", r"\1;\2", split_c[0]["string"])
+        split_c[0]["string"] = re.sub(r"(.*[\w\d]+)(\s*)$", r"\1;\2", split_c[0]["string"])
         split_s[-1] = "".join([d["string"] for d in split_c])
     return "\n".join(split_s)
 
