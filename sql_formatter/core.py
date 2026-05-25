@@ -421,13 +421,19 @@ def format_multiline_comments(s):
     "Format multiline comments by replacing multiline comment [CI] by newline and adding indentation"
     split_s = s.split("\n")
     split_out = []
+    comment_indentation = None
     for sp in split_s:  # loop on query lines
+        comment_start = re.search(r"\/\*", sp)
+        if comment_start:
+            comment_indentation = comment_start.start() + 3
         if re.search(r"\[CI\]", sp):
-            indentation = re.search(r"\/\*", sp).start() + 3
+            indentation = comment_indentation if comment_indentation is not None else 0
             sp_indent = re.sub(r"\[CI\]", "\n" + " " * indentation, sp)
             split_out.append(sp_indent)
         else:
             split_out.append(sp)
+        if re.search(r"\*\/", sp):
+            comment_indentation = None
     s = "\n".join(split_out)
     return s
 
