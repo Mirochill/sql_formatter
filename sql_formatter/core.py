@@ -45,7 +45,7 @@ def clean_query(s):
 # Cell
 def preformat_statements(s):
     """Write a newline in `s` for all `statements` and
-    uppercase them but not if they are inside a comment"""
+    uppercase them but not if they are inside a comment or quoted text"""
     statements = MAIN_STATEMENTS
     s = clean_query(s)  # clean query and mark comments
     split_s = split_query(s)  # split by comment and non comment
@@ -53,6 +53,7 @@ def preformat_statements(s):
     # compile regex before loop
     create_re = re.compile(r"\bcreate\b", flags=re.I)
     select_re = re.compile(r"\bselect\b", flags=re.I)
+    quote_split = False
     for statement in statements:
         if create_re.match(statement):  # special case CREATE with AS capitalize as well
             create_sub = re.compile(rf"\s*({statement} )(.*) as\b", flags=re.I)
@@ -65,17 +66,22 @@ def preformat_statements(s):
                     "select": sdict["select"]
                 } for sdict in split_s]
         else:  # normal main statements
+            if not quote_split:
+                split_s = split_query("".join([sdict["string"] for sdict in split_s]))
+                split_s = compress_dicts(split_s, ["comment", "quote", "select"])
+                quote_split = True
             non_select_region_re = re.compile(rf"\s*\b({statement})\b", flags=re.I)
             select_region_statement_re = re.compile(rf"\b({statement})\b", flags=re.I)
             split_s = [{
                 "string": non_select_region_re.sub("\n" + statement.upper(), sdict["string"])
-                    if not sdict["comment"] and not sdict["select"]  # no comment, no select region
+                    if not sdict["comment"] and not sdict["quote"] and not sdict["select"]  # no comment, no quote, no select region
                     else non_select_region_re.sub("\n" + statement.upper(), sdict["string"])
-                    if not sdict["comment"] and sdict["select"] and select_re.match(statement) # no comment, select region and select statement
+                    if not sdict["comment"] and not sdict["quote"] and sdict["select"] and select_re.match(statement) # no comment, no quote, select region and select statement
                     else select_region_statement_re.sub(statement.upper(), sdict["string"])
-                    if not sdict["comment"] and sdict["select"] and not select_re.match(statement) # no comment, select region and no select statement
+                    if not sdict["comment"] and not sdict["quote"] and sdict["select"] and not select_re.match(statement) # no comment, no quote, select region and no select statement
                     else sdict["string"],
                 "comment": sdict["comment"],
+                "quote": sdict["quote"],
                 "select": sdict["select"]
                 } for sdict in split_s]
     s = "".join([sdict["string"] for sdict in split_s])
